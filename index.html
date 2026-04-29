@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Asesmen SDN 1 Gondang</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0284c7;
+            --secondary-blue: #93c5fd;
+            --accent-green: #10b981;
+            --bg-gray: #f3f4f6;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #f8fafc;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 24px;
+            }
+        }
+
+        .font-sahabat {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.1em;
+            background: linear-gradient(to bottom, #1e293b, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(1px 1px 0px rgba(255,255,255,0.3));
+        }
+
+        .login-card {
+            background-color: var(--secondary-blue);
+            border-radius: 20px;
+            padding: 40px 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-masuk {
+            background-color: var(--accent-green);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-masuk:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-nav {
+            background-color: var(--primary-blue);
+            border-radius: 12px;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .option-item {
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            background-color: white;
+        }
+
+        .selected-option {
+            background-color: #dbeafe !important;
+            border-color: #3b82f6 !important;
+            transform: translateX(8px);
+        }
+
+        #loading-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(4px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+            border-radius: inherit;
+        }
+
+        .input-field {
+            background-color: var(--primary-blue);
+            color: white;
+            text-align: center;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 12px;
+            width: 100%;
+            border: 2px solid transparent;
+            outline: none;
+        }
+
+        .input-field::placeholder { color: rgba(255,255,255,0.7); }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container p-6" id="app">
+    <!-- Overlay Loading -->
+    <div id="loading-overlay">
+        <div class="animate-spin rounded-full h-14 w-14 border-4 border-blue-400 border-t-transparent mb-4"></div>
+        <p class="font-bold text-lg">Mengirim Jawaban...</p>
+    </div>
+
+    <!-- Screen 1: Login -->
+    <div id="login-screen" class="flex flex-col items-center">
+        <div class="mt-8 mb-6">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiUAgnz3M-C0b4aP4NCccOVpRTBjimetBgZhyphenhyphenkGcMIcG3YY7RhacnjOZFFonylLQGbQ0LQHR7n4cOk7XN8mDb9YmRrXgJi5q7yZCEEKpQ4CYuB9WaZLCNw35_qVPvcRTizOMvZXsYVqmAOSfxDv9bUmpB9z_-2G3ecR_C1CONgsQ5-5U5NA2B9rpU4zfJnZ/w200-h200/sdn%20gng%201.png" alt="Logo SDN 1 Gondang" class="w-28 h-28 object-contain">
+        </div>
+
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 leading-tight uppercase">Selamat Datang</h1>
+            <h2 class="text-5xl font-black mb-2 font-sahabat uppercase">Sahabat</h2>
+            <p class="text-[11px] text-gray-600 font-medium tracking-widest uppercase text-center">
+                Sistem Asesmen Hasil Amanah Berprestasi Akurat & Terpercaya
+            </p>
+        </div>
+
+        <div class="w-full login-card">
+            <div class="space-y-4">
+                <input type="text" id="name" placeholder="NAMA LENGKAP" class="input-field uppercase">
+                <input type="number" id="absen" placeholder="NOMOR ABSEN" class="input-field">
+                <button onclick="startExam()" class="w-full py-4 mt-4 rounded-xl btn-masuk text-white font-bold text-lg shadow-lg uppercase">
+                    Mulai Ujian
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Exam Area -->
+    <div id="exam-screen" class="hidden flex flex-col h-full">
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+            <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex justify-between items-center mb-6">
+            <span class="bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-bold uppercase">
+                Soal <span id="current-number">1</span> / <span id="total-questions">0</span>
+            </span>
+            <span id="timer" class="text-gray-700 font-mono font-bold text-sm bg-white px-3 py-1 rounded-lg shadow-sm border">00:00</span>
+        </div>
+        
+        <div class="flex-grow">
+            <div id="section-title" class="text-[10px] font-bold text-blue-500 uppercase mb-2 tracking-widest"></div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm mb-6 border-b-4 border-blue-200">
+                <p id="question-text" class="text-lg font-bold text-gray-800 leading-snug">Memuat soal...</p>
+            </div>
+            <div id="options-container" class="space-y-3"></div>
+        </div>
+
+        <div class="flex justify-between items-center mt-8 pb-6 gap-4">
+            <button onclick="prevQuestion()" id="prev-btn" class="btn-nav flex-1 opacity-50" disabled>Sebelumnya</button>
+            <button onclick="handleNext()" class="btn-nav flex-1" id="next-btn">Selanjutnya</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Confirmation -->
+<div id="confirm-modal" class="modal-overlay">
+    <div class="modal-content">
+        <h3 class="text-xl font-bold mb-2">Selesai Ujian?</h3>
+        <p class="text-gray-600 mb-6">Kirim jawaban sekarang untuk melihat hasil.</p>
+        <div class="flex gap-3">
+            <button onclick="hideConfirm()" class="flex-1 py-3 border-2 border-gray-200 rounded-xl font-bold text-gray-500">Batal</button>
+            <button onclick="finishExam()" class="flex-1 py-3 bg-green-500 text-white rounded-xl font-bold shadow-lg">Kirim</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbz1sq6Ks2rC3lIdcA3i9TRLPebUdny0st73zmcZXI7HVVSZ63hxJWsz3_rVOH3L0gdO/exec'; 
+
+const questions = [
+  // Bagian 1: Penciptaan dan Tokoh Awal Alkitab
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Allah menciptakan dunia dan isinya selama ... hari.", options: [{id:'A', text:'5'}, {id:'B', text:'6'}, {id:'C', text:'7'}, {id:'D', text:'8'}], correct: 'B' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Manusia diciptakan Allah menurut gambar dan rupa-Nya, yang disebut juga ...", options: [{id:'A', text:'Khalifah'}, {id:'B', text:'Imago Dei'}, {id:'C', text:'Firman'}, {id:'D', text:'Roh Kudus'}], correct: 'B' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Tugas utama yang diberikan Allah kepada manusia atas alam semesta adalah ...", options: [{id:'A', text:'Merusaknya'}, {id:'B', text:'Menguasai dengan semena-mena'}, {id:'C', text:'Memelihara dan melestarikannya'}, {id:'D', text:'Membiarkannya begitu saja'}], correct: 'C' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Tokoh Alkitab yang selamat dari air bah karena ketaatannya adalah ...", options: [{id:'A', text:'Abraham'}, {id:'B', text:'Musa'}, {id:'C', text:'Nuh'}, {id:'D', text:'Daud'}], correct: 'C' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Pelangi merupakan tanda janji Allah kepada Nuh bahwa Ia tidak akan ...", options: [{id:'A', text:'Memberi hujan lagi'}, {id:'B', text:'Menghukum manusia dengan air bah lagi'}, {id:'C', text:'Mengasihi manusia'}, {id:'D', text:'Memberikan berkat'}], correct: 'B' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Allah memanggil Abraham untuk pergi dari negerinya ke tanah ...", options: [{id:'A', text:'Mesir'}, {id:'B', text:'Kanaan'}, {id:'C', text:'Babel'}, {id:'D', text:'Filistin'}], correct: 'B' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Nama istri Abraham yang melahirkan Ishak di masa tuanya adalah ...", options: [{id:'A', text:'Ribka'}, {id:'B', text:'Rahel'}, {id:'C', text:'Sara'}, {id:'D', text:'Lea'}], correct: 'C' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Sikap Abraham saat diminta Allah mempersembahkan Ishak adalah ...", options: [{id:'A', text:'Menolak'}, {id:'B', text:'Marah'}, {id:'C', text:'Taat dan setia'}, {id:'D', text:'Melarikan diri'}], correct: 'C' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Yakub memiliki anak laki-laki sebanyak ...", options: [{id:'A', text:'10'}, {id:'B', text:'11'}, {id:'C', text:'12'}, {id:'D', text:'13'}], correct: 'C' },
+  { section: "Bagian 1: Penciptaan dan Tokoh Awal Alkitab", text: "Anak kesayangan Yakub yang dijual oleh saudara-saudaranya ke Mesir adalah ...", options: [{id:'A', text:'Ruben'}, {id:'B', text:'Yusuf'}, {id:'C', text:'Benyamin'}, {id:'D', text:'Yehuda'}], correct: 'B' },
+
+  // Bagian 2: Yusuf dan Musa
+  { section: "Bagian 2: Yusuf dan Musa", text: "Yusuf dapat mengartikan mimpi Firaun berkat bantuan dari ...", options: [{id:'A', text:'Sihir'}, {id:'B', text:'Kepintarannya sendiri'}, {id:'C', text:'Allah'}, {id:'D', text:'Teman penjaranya'}], correct: 'C' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Sikap Yusuf terhadap saudara-saudara yang telah menjatuhkannya adalah ...", options: [{id:'A', text:'Membalas dendam'}, {id:'B', text:'Menghukum mereka'}, {id:'C', text:'Mengusir mereka'}, {id:'D', text:'Mengampuni mereka'}], correct: 'D' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Musa dipanggil Allah melalui semak duri yang menyala di gunung ...", options: [{id:'A', text:'Sinai (Horeb)'}, {id:'B', text:'Karmel'}, {id:'C', text:'Moria'}, {id:'D', text:'Sion'}], correct: 'A' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Berapa jumlah tulah yang diturunkan Allah kepada bangsa Mesir?", options: [{id:'A', text:'7'}, {id:'B', text:'10'}, {id:'C', text:'12'}, {id:'D', text:'5'}], correct: 'B' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Laut yang terbelah oleh kekuasaan Allah saat bangsa Israel keluar dari Mesir adalah ...", options: [{id:'A', text:'Laut Mati'}, {id:'B', text:'Laut Tengah'}, {id:'C', text:'Laut Teberau (Merah)'}, {id:'D', text:'Laut Galilea'}], correct: 'C' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Makanan yang diberikan Allah dari langit selama bangsa Israel di padang gurun disebut ...", options: [{id:'A', text:'Roti gandum'}, {id:'B', text:'Manna'}, {id:'C', text:'Madu'}, {id:'D', text:'Anggur'}], correct: 'B' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Sepuluh perintah Allah (Dasatitah) diberikan kepada Musa di atas ...", options: [{id:'A', text:'Gunung Nebo'}, {id:'B', text:'Gunung Sinai'}, {id:'C', text:'Mezbah'}, {id:'D', text:'Tabut Perjanjian'}], correct: 'B' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Perintah pertama dari Sepuluh Hukum Allah adalah ...", options: [{id:'A', text:'Jangan mencuri'}, {id:'B', text:'Hormatilah ayah ibumu'}, {id:'C', text:'Jangan ada padamu allah lain di hadapan-Ku'}, {id:'D', text:'Jangan bersaksi dusta'}], correct: 'C' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Hukum yang merangkum seluruh hukum Taurat disebut Hukum ...", options: [{id:'A', text:'Rimba'}, {id:'B', text:'Utama'}, {id:'C', text:'Kasih'}, {id:'D', text:'Perdata'}], correct: 'C' },
+  { section: "Bagian 2: Yusuf dan Musa", text: "Kasihilah Tuhan, Allahmu, dengan segenap hatimu dan dengan segenap ...", options: [{id:'A', text:'Kekuatanmu'}, {id:'B', text:'Jiwamu'}, {id:'C', text:'Akal budimu'}, {id:'D', text:'Semua jawaban benar'}], correct: 'D' },
+
+  // Bagian 3: Raja-Raja dan Buah Roh
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Daud adalah seorang anak gembala yang kemudian diurapi menjadi raja oleh nabi ...", options: [{id:'A', text:'Natan'}, {id:'B', text:'Samuel'}, {id:'C', text:'Elia'}, {id:'D', text:'Yesaya'}], correct: 'B' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Raksasa Filistin yang dikalahkan Daud hanya dengan sebuah umban adalah ...", options: [{id:'A', text:'Saul'}, {id:'B', text:'Goliat'}, {id:'C', text:'Simson'}, {id:'D', text:'Absalom'}], correct: 'B' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Raja Israel yang dikenal karena hikmat dan kebijaksanaannya adalah ...", options: [{id:'A', text:'Daud'}, {id:'B', text:'Salomo'}, {id:'C', text:'Yerobeam'}, {id:'D', text:'Rehabeam'}], correct: 'B' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Buah Roh yang tertulis dalam Galatia 5:22-23 berjumlah ...", options: [{id:'A', text:'7'}, {id:'B', text:'8'}, {id:'C', text:'9'}, {id:'D', text:'10'}], correct: 'C' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Berikut yang termasuk salah satu dari Buah Roh adalah ...", options: [{id:'A', text:'Kebencian'}, {id:'B', text:'Kesabaran'}, {id:'C', text:'Kemarahan'}, {id:'D', text:'Kesombongan'}], correct: 'B' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Contoh sikap rendah hati dalam kehidupan sehari-hari adalah ...", options: [{id:'A', text:'Memamerkan nilai ujian'}, {id:'B', text:'Merasa paling benar'}, {id:'C', text:'Menghargai pendapat orang lain'}, {id:'D', text:'Mengejek teman yang kalah'}], correct: 'C' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Tuhan Yesus lahir di kota ...", options: [{id:'A', text:'Yerusalem'}, {id:'B', text:'Nazaret'}, {id:'C', text:'Betlehem'}, {id:'D', text:'Kapernaum'}], correct: 'C' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Mukjizat pertama yang dilakukan Yesus adalah mengubah air menjadi anggur di ...", options: [{id:'A', text:'Kana'}, {id:'B', text:'Yeriko'}, {id:'C', text:'Danau Galilea'}, {id:'D', text:'Bait Allah'}], correct: 'A' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Murid yang mengkhianati Yesus dengan tiga puluh keping perak adalah ...", options: [{id:'A', text:'Petrus'}, {id:'B', text:'Yohanes'}, {id:'C', text:'Yudas Iskariot'}, {id:'D', text:'Tomas'}], correct: 'C' },
+  { section: "Bagian 3: Raja-Raja dan Buah Roh", text: "Hari kenaikan Tuhan Yesus ke surga diperingati ... hari setelah kebangkitan-Nya.", options: [{id:'A', text:'3'}, {id:'B', text:'7'}, {id:'C', text:'40'}, {id:'D', text:'50'}], correct: 'C' },
+
+  // Bagian 4: Gereja dan Kehidupan Kristiani
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Turunnya Roh Kudus ke atas para rasul disebut hari ...", options: [{id:'A', text:'Paskah'}, {id:'B', text:'Natal'}, {id:'C', text:'Jumat Agung'}, {id:'D', text:'Pentakosta'}], correct: 'D' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Dalam doa Bapa Kami, kita memohon pengampunan dosa seperti kita juga ...", options: [{id:'A', text:'Membenci musuh'}, {id:'B', text:'Mengampuni orang yang bersalah kepada kita'}, {id:'C', text:'Memberi persembahan'}, {id:'D', text:'Berdoa di gereja'}], correct: 'B' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Menghormati orang tua merupakan perintah Allah yang ke ...", options: [{id:'A', text:'3'}, {id:'B', text:'4'}, {id:'C', text:'5'}, {id:'D', text:'6'}], correct: 'C' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Jika kita melakukan kesalahan kepada teman, sikap yang benar adalah ...", options: [{id:'A', text:'Pura-pura lupa'}, {id:'B', text:'Meminta maaf dengan tulus'}, {id:'C', text:'Menyalahkan orang lain'}, {id:'D', text:'Diam saja'}], correct: 'B' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Perumpamaan tentang Anak yang Hilang mengajarkan kita tentang ...", options: [{id:'A', text:'Kehebatan anak bungsu'}, {id:'B', text:'Kasih Bapa yang maha pengampun'}, {id:'C', text:'Cara menggembalakan domba'}, {id:'D', text:'Pentingnya menabung uang'}], correct: 'B' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Siapakah yang menolong orang yang dirampok dalam perumpamaan Yesus?", options: [{id:'A', text:'Imam'}, {id:'B', text:'Orang Lewi'}, {id:'C', text:'Orang Samaria yang murah hati'}, {id:'D', text:'Prajurit Romawi'}], correct: 'C' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Alkitab terdiri dari dua bagian besar, yaitu ...", options: [{id:'A', text:'Taurat dan Injil'}, {id:'B', text:'Perjanjian Lama dan Perjanjian Baru'}, {id:'C', text:'Mazmur dan Amsal'}, {id:'D', text:'Surat dan Wahyu'}], correct: 'B' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Kitab pertama dalam Perjanjian Lama adalah ...", options: [{id:'A', text:'Kejadian'}, {id:'B', text:'Matius'}, {id:'C', text:'Wahyu'}, {id:'D', text:'Keluaran'}], correct: 'A' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Cara kita berkomunikasi dengan Allah adalah melalui ...", options: [{id:'A', text:'Membaca koran'}, {id:'B', text:'Berdoa'}, {id:'C', text:'Menonton televisi'}, {id:'D', text:'Berteriak'}], correct: 'B' },
+  { section: "Bagian 4: Gereja dan Kehidupan Kristiani", text: "Manusia harus bersyukur kepada Allah karena ...", options: [{id:'A', text:'Allah itu baik dan kasih-Nya kekal'}, {id:'B', text:'Kita ingin dipuji orang'}, {id:'C', text:'Kita takut dihukum'}, {id:'D', text:'Agar mendapat banyak uang'}], correct: 'A' }
+];
+
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let userData = { name: '', absen: '' };
+    let startTime;
+    let timerInterval;
+
+    function startExam() {
+        userData.name = document.getElementById('name').value.trim();
+        userData.absen = document.getElementById('absen').value.trim();
+
+        if (!userData.name || !userData.absen) {
+            alert("Harap masukkan Nama dan No Absen!");
+            return;
+        }
+
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('exam-screen').classList.remove('hidden');
+        document.getElementById('total-questions').innerText = questions.length;
+        
+        startTime = new Date();
+        timerInterval = setInterval(updateTimer, 1000);
+        renderQuestion();
+    }
+
+    function updateTimer() {
+        const diff = Math.floor((new Date() - startTime) / 1000);
+        const m = Math.floor(diff / 60).toString().padStart(2, '0');
+        const s = (diff % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('current-number').innerText = currentQuestionIndex + 1;
+        document.getElementById('section-title').innerText = q.section;
+        document.getElementById('question-text').innerText = q.text;
+        document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        q.options.forEach(opt => {
+            const isSelected = userAnswers[currentQuestionIndex] === opt.id;
+            const div = document.createElement('div');
+            div.className = `option-item p-4 rounded-xl font-semibold flex items-center shadow-sm ${isSelected ? 'selected-option' : ''}`;
+            div.innerHTML = `
+                <div class="w-8 h-8 rounded-full flex items-center justify-center mr-4 flex-shrink-0 ${isSelected ? 'bg-blue-600 text-white' : 'bg-gray-100 text-blue-600'}">
+                    ${opt.id}
+                </div>
+                <span>${opt.text}</span>
+            `;
+            div.onclick = () => { 
+                userAnswers[currentQuestionIndex] = opt.id; 
+                renderQuestion(); 
+            };
+            container.appendChild(div);
+        });
+
+        document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('prev-btn').style.opacity = currentQuestionIndex === 0 ? '0.5' : '1';
+        document.getElementById('next-btn').innerText = currentQuestionIndex === questions.length - 1 ? "Selesai" : "Selanjutnya";
+    }
+
+    function handleNext() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else {
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            renderQuestion();
+        }
+    }
+
+    function hideConfirm() { 
+        document.getElementById('confirm-modal').style.display = 'none'; 
+    }
+
+    async function finishExam() {
+        hideConfirm();
+        clearInterval(timerInterval);
+        document.getElementById('loading-overlay').style.display = 'flex';
+
+        let scoreCount = 0;
+        questions.forEach((q, i) => { 
+            if (userAnswers[i] === q.correct) scoreCount++; 
+        });
+        const finalScore = Math.round((scoreCount / questions.length) * 100);
+
+        const payload = new URLSearchParams();
+        payload.append('timestamp', new Date().toLocaleString('id-ID'));
+        payload.append('nama', userData.name);
+        payload.append('absen', userData.absen);
+        payload.append('skor', finalScore);
+        payload.append('durasi', document.getElementById('timer').innerText);
+        payload.append('jawaban', JSON.stringify(userAnswers));
+
+        try {
+            await fetch(scriptURL, { 
+                method: 'POST', 
+                mode: 'no-cors', 
+                body: payload 
+            });
+            showResult(finalScore, scoreCount);
+        } catch (e) {
+            console.error("Gagal mengirim data:", e);
+            showResult(finalScore, scoreCount);
+        } finally {
+            document.getElementById('loading-overlay').style.display = 'none';
+        }
+    }
+
+    function showResult(score, correctCount) {
+        document.getElementById('exam-screen').innerHTML = `
+            <div class="flex flex-col items-center justify-center text-center h-full py-10">
+                <h1 class="text-3xl font-black mb-2 uppercase">Hasil Ujian</h1>
+                <p class="text-gray-600 mb-8">${userData.name} (Absen: ${userData.absen})</p>
+                <div class="text-8xl font-black text-blue-600 mb-8">${score}</div>
+                <div class="bg-white rounded-2xl p-6 w-full shadow-sm border space-y-2 mb-8">
+                    <div class="flex justify-between"><span>Benar:</span><span class="font-bold text-green-600">${correctCount}</span></div>
+                    <div class="flex justify-between"><span>Salah:</span><span class="font-bold text-red-500">${questions.length - correctCount}</span></div>
+                    <div class="flex justify-between"><span>Waktu:</span><span class="font-bold">${document.getElementById('timer').innerText}</span></div>
+                </div>
+                <button onclick="location.reload()" class="btn-nav w-full py-4 text-lg uppercase shadow-lg">Selesai</button>
+            </div>
+        `;
+    }
+</script>
+</body>
+</html>
